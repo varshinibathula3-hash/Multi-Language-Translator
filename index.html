@@ -1,9 +1,518 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Multi Language Translator</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarvam AI Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .api-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+        }
+
+        .api-section.configured {
+            border-style: solid;
+            background: #e8f5e9;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .translator-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .text-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .controls > div {
+            flex: 1;
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            font-size: 1.5em;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .translator-section {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .swap-btn {
+                width: 100%;
+                border-radius: 8px;
+            }
+
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Multi Language Translator</h1>
+    <div class="container">
+        <h1>🌐 Sarvam AI Translator</h1>
+        <p class="subtitle">Translate across 22+ Indian languages powered by Sarvam AI</p>
+
+        <div class="api-section" id="apiSection">
+            <div class="input-group">
+                <label for="apiKey">🔑 Sarvam AI API Key</label>
+                <input type="password" id="apiKey" placeholder="Enter your API key from dashboard.sarvam.ai">
+            </div>
+            <button onclick="saveApiKey()">Save API Key</button>
+            <div class="info-box">
+                <strong>How to get your API key:</strong><br>
+                1. Visit <a href="https://dashboard.sarvam.ai/" target="_blank">dashboard.sarvam.ai</a><br>
+                2. Create an account or sign in<br>
+                3. Generate your API key from the dashboard<br>
+                4. Paste it above and click "Save API Key"
+            </div>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div id="translatorContent" style="display: none;">
+            <div class="controls">
+                <div>
+                    <label for="sourceLang">Source Language</label>
+                    <select id="sourceLang">
+                        <option value="en-IN">English</option>
+                        <option value="hi-IN">Hindi (हिन्दी)</option>
+                        <option value="bn-IN">Bengali (বাংলা)</option>
+                        <option value="te-IN">Telugu (తెలుగు)</option>
+                        <option value="mr-IN">Marathi (मराठी)</option>
+                        <option value="ta-IN">Tamil (தமிழ்)</option>
+                        <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+                        <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+                        <option value="ml-IN">Malayalam (മലയാളം)</option>
+                        <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+                        <option value="or-IN">Odia (ଓଡ଼ିଆ)</option>
+                        <option value="as-IN">Assamese (অসমীয়া)</option>
+                        <option value="ur-IN">Urdu (اردو)</option>
+                        <option value="sa-IN">Sanskrit (संस्कृत)</option>
+                        <option value="sd-IN">Sindhi (سنڌي)</option>
+                        <option value="ne-IN">Nepali (नेपाली)</option>
+                        <option value="ks-IN">Kashmiri (कॉशुर)</option>
+                        <option value="mai-IN">Maithili (मैथिली)</option>
+                        <option value="doi-IN">Dogri (डोगरी)</option>
+                        <option value="sat-IN">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                        <option value="kok-IN">Konkani (कोंकणी)</option>
+                        <option value="mni-IN">Manipuri (মৈতৈলোন্)</option>
+                        <option value="brx-IN">Bodo (बड़ो)</option>
+                    </select>
+                </div>
+                <button class="swap-btn" onclick="swapLanguages()" title="Swap Languages">⇄</button>
+                <div>
+                    <label for="targetLang">Target Language</label>
+                    <select id="targetLang">
+                        <option value="hi-IN">Hindi (हिन्दी)</option>
+                        <option value="en-IN">English</option>
+                        <option value="bn-IN">Bengali (বাংলা)</option>
+                        <option value="te-IN">Telugu (తెలుగు)</option>
+                        <option value="mr-IN">Marathi (मराठी)</option>
+                        <option value="ta-IN">Tamil (தமிழ்)</option>
+                        <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+                        <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+                        <option value="ml-IN">Malayalam (മലയാളം)</option>
+                        <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+                        <option value="or-IN">Odia (ଓଡ଼ିଆ)</option>
+                        <option value="as-IN">Assamese (অসমীয়া)</option>
+                        <option value="ur-IN">Urdu (اردو)</option>
+                        <option value="sa-IN">Sanskrit (संस्कृत)</option>
+                        <option value="sd-IN">Sindhi (سنڌي)</option>
+                        <option value="ne-IN">Nepali (नेपाली)</option>
+                        <option value="ks-IN">Kashmiri (कॉशुर)</option>
+                        <option value="mai-IN">Maithili (मैथिली)</option>
+                        <option value="doi-IN">Dogri (डोगरी)</option>
+                        <option value="sat-IN">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                        <option value="kok-IN">Konkani (कोंकणी)</option>
+                        <option value="mni-IN">Manipuri (মৈতৈলোন্)</option>
+                        <option value="brx-IN">Bodo (बड़ो)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="options">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="enableGlossary">
+                    <label for="enableGlossary">Enable Glossary (Better translation for complex text)</label>
+                </div>
+            </div>
+
+            <div class="translator-section">
+                <div class="text-box">
+                    <label for="sourceText">Enter text to translate</label>
+                    <textarea id="sourceText" placeholder="Type or paste text here..." maxlength="2000"></textarea>
+                    <div class="char-count"><span id="charCount">0</span> / 2000 characters</div>
+                </div>
+                <div class="text-box">
+                    <label for="translatedText">Translation</label>
+                    <textarea id="translatedText" placeholder="Translation will appear here..." readonly></textarea>
+                </div>
+            </div>
+
+            <button onclick="translateText()" id="translateBtn">Translate</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Translating...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let apiKey = '';
+
+        // Check for saved API key on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = sessionStorage.getItem('sarvam_api_key');
+            if (savedKey) {
+                apiKey = savedKey;
+                document.getElementById('apiKey').value = savedKey;
+                document.getElementById('apiSection').classList.add('configured');
+                document.getElementById('translatorContent').style.display = 'block';
+                showStatus('API key loaded successfully!', 'success');
+            }
+
+            // Character counter
+            document.getElementById('sourceText').addEventListener('input', function() {
+                document.getElementById('charCount').textContent = this.value.length;
+            });
+        });
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKey').value.trim();
+            
+            if (!key) {
+                showStatus('Please enter an API key', 'error');
+                return;
+            }
+
+            apiKey = key;
+            sessionStorage.setItem('sarvam_api_key', key);
+            document.getElementById('apiSection').classList.add('configured');
+            document.getElementById('translatorContent').style.display = 'block';
+            showStatus('API key saved successfully! You can now translate text.', 'success');
+        }
+
+        function swapLanguages() {
+            const source = document.getElementById('sourceLang');
+            const target = document.getElementById('targetLang');
+            const temp = source.value;
+            source.value = target.value;
+            target.value = temp;
+
+            // Swap text if translation exists
+            const sourceText = document.getElementById('sourceText').value;
+            const translatedText = document.getElementById('translatedText').value;
+            if (translatedText) {
+                document.getElementById('sourceText').value = translatedText;
+                document.getElementById('translatedText').value = sourceText;
+            }
+        }
+
+        async function translateText() {
+            if (!apiKey) {
+                showStatus('Please enter and save your API key first', 'error');
+                return;
+            }
+
+            const sourceText = document.getElementById('sourceText').value.trim();
+            
+            if (!sourceText) {
+                showStatus('Please enter text to translate', 'error');
+                return;
+            }
+
+            if (sourceText.length > 2000) {
+                showStatus('Text exceeds 2000 character limit', 'error');
+                return;
+            }
+
+            const sourceLang = document.getElementById('sourceLang').value;
+            const targetLang = document.getElementById('targetLang').value;
+            const enableGlossary = document.getElementById('enableGlossary').checked;
+
+            if (sourceLang === targetLang) {
+                showStatus('Source and target languages must be different', 'error');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('translateBtn').disabled = true;
+            hideStatus();
+
+            try {
+                const response = await fetch('https://api.sarvam.ai/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'API-Subscription-Key': apiKey
+                    },
+                    body: JSON.stringify({
+                        input: sourceText,
+                        source_language_code: sourceLang,
+                        target_language_code: targetLang,
+                        speaker_gender: "Male",
+                        mode: "formal",
+                        model: "sarvam-translate:v1",
+                        enable_preprocessing: enableGlossary
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.translated_text) {
+                    document.getElementById('translatedText').value = data.translated_text;
+                    showStatus('Translation successful!', 'success');
+                } else {
+                    throw new Error(data.message || 'Translation failed');
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}. Please check your API key and try again.`, 'error');
+                console.error('Translation error:', error);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('translateBtn').disabled = false;
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function hideStatus() {
+            document.getElementById('status').className = 'status';
+        }
+
+        // Allow Enter key to trigger translation (Ctrl+Enter in textarea)
+        document.getElementById('sourceText').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                translateText();
+            }
+        });
+    </script>
 </body>
 </html>
